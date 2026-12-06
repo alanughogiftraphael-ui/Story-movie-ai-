@@ -1,0 +1,26 @@
+<!DOCTYPE html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StoryMovie AI - REAL</title>
+<style>body{background:#0A0A0B;color:white;font-family:system-ui;padding:16px;max-width:600px;margin:auto} textarea{width:100%;padding:14px;border-radius:12px;background:#222;color:white} button{background:#FFD60A;padding:16px;width:100%;border:none;border-radius:14px;font-weight:800;font-size:16px} video{width:100%;border-radius:14px} .card{background:#141416;padding:16px;border-radius:16px;margin:12px 0}</style>
+</head><body>
+<h1>🎬 StoryMovie AI</h1>
+<p>Turn your ideas into movies.</p>
+<div class="card" id="status">Checking...</div>
+<div class="card"><textarea id="prompt" rows="4">A young Nigerian boy discovers a mysterious glowing door in his grandmother's house that leads to another world. Cinematic, African fantasy.</textarea>
+<button onclick="generate()">🎬 Generate Real Video</button><p id="msg"></p></div>
+<video id="vid" controls></video>
+<script>
+async function load(){ const d=await (await fetch('/api/status')).json(); document.getElementById('status').innerHTML = d.magicHourConfigured ? '✅ Connected: '+d.masked : '❌ Key missing - add in Vercel'; }
+async function generate(){
+  const prompt=document.getElementById('prompt').value;
+  document.getElementById('msg').innerText='Creating job...';
+  const d=await (await fetch('/api/video-generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})})).json();
+  if(d.error){ document.getElementById('msg').innerText=d.error; return; }
+  const t=setInterval(async()=>{
+    const s=await (await fetch('/api/video-status?jobId='+d.jobId)).json();
+    document.getElementById('msg').innerText='Status: '+s.status;
+    if(s.status==='completed' && s.videoUrl){ clearInterval(t); document.getElementById('vid').src=s.videoUrl; document.getElementById('msg').innerText='✅ Real video ready!'; }
+  },10000);
+}
+load();
+</script></body></html>
